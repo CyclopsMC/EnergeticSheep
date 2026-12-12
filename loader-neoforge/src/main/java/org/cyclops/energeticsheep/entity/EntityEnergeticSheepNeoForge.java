@@ -81,7 +81,7 @@ public class EntityEnergeticSheepNeoForge extends EntityEnergeticSheepCommon {
     public void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         if (this.energyStorage != null) {
-            output.putInt("energy", this.energyStorage.getCapacityAsInt());
+            output.putInt("energy", this.energyStorage.getAmountAsInt());
         }
     }
 
@@ -89,7 +89,7 @@ public class EntityEnergeticSheepNeoForge extends EntityEnergeticSheepCommon {
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         try (var tx = Transaction.openRoot()) {
-            this.energyStorage.insert(input.getInt("energy").orElseThrow(), tx);
+            this.energyStorage.insert(input.getIntOr("energy", 0), tx);
             tx.commit();
         }
     }

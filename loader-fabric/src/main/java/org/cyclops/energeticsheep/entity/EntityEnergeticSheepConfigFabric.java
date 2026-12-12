@@ -28,11 +28,11 @@ import team.reborn.energy.api.EnergyStorage;
  */
 public class EntityEnergeticSheepConfigFabric extends EntityEnergeticSheepConfigCommon<EnergeticSheepFabric, EntityEnergeticSheepFabric> {
 
-    @ConfigurablePropertyCommon(category = "mob", comment = "The biome spawn weight. Set to -1 to disable.", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "mob", comment = "The biome spawn weight. Set to -1 to disable.", configLocation = ModConfigLocation.SYNCED)
     public static int spawnWeight = 3;
-    @ConfigurablePropertyCommon(category = "mob", comment = "The biome spawn minimum group size", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "mob", comment = "The biome spawn minimum group size", configLocation = ModConfigLocation.SYNCED)
     public static int spawnMinGroupSize = 2;
-    @ConfigurablePropertyCommon(category = "mob", comment = "The biome spawn maximum group size", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "mob", comment = "The biome spawn maximum group size", configLocation = ModConfigLocation.SYNCED)
     public static int spawnMaxGroupSize = 4;
 
     public EntityEnergeticSheepConfigFabric() {

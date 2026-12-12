@@ -88,7 +88,7 @@ public class EntityEnergeticSheepForge extends EntityEnergeticSheepCommon {
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.energyStorage.receiveEnergy(input.getInt("energy").orElseThrow(), false);
+        this.energyStorage.receiveEnergy(input.getIntOr("energy", 0), false);
     }
 
     @Override

@@ -13,6 +13,8 @@ import org.cyclops.cyclopscore.proxy.ICommonProxyCommon;
 import org.cyclops.energeticsheep.block.BlockEnergeticWoolConfigFabric;
 import org.cyclops.energeticsheep.entity.EntityEnergeticSheepConfigFabric;
 import org.cyclops.energeticsheep.gametest.GameTestsCommon;
+import org.cyclops.energeticsheep.item.DispenseBehaviorEnergeticShearsConfigCommon;
+import org.cyclops.energeticsheep.item.EnergeticShearsDispenseBehaviorFabric;
 import org.cyclops.energeticsheep.item.ItemEnergeticShearsConfigFabric;
 import org.cyclops.energeticsheep.proxy.ClientProxyFabric;
 import org.cyclops.energeticsheep.proxy.CommonProxyFabric;
@@ -62,6 +64,7 @@ public class EnergeticSheepFabric extends ModBaseFabric<EnergeticSheepFabric> im
         configHandler.addConfigurable(new EntityEnergeticSheepConfigFabric());
 
         configHandler.addConfigurable(new ItemEnergeticShearsConfigFabric());
+        configHandler.addConfigurable(new DispenseBehaviorEnergeticShearsConfigCommon<>(this, EnergeticShearsDispenseBehaviorFabric.CODEC));
 
         for (DyeColor color : DyeColor.values()) {
             configHandler.addConfigurable(new BlockEnergeticWoolConfigFabric(color));

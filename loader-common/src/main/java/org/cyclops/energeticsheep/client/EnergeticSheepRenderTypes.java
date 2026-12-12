@@ -1,6 +1,7 @@
 package org.cyclops.energeticsheep.client;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -23,7 +24,7 @@ public class EnergeticSheepRenderTypes {
     public static RenderType energySwirlPreserveAlpha(Identifier texture, float uOffset, float vOffset) {
         return RenderType.create(
                 "energeticsheep_energy_swirl",
-                RenderSetup.builder(RenderPipelines.ENERGY_SWIRL)
+                RenderSetup.builder(stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.ENERGY_SWIRL, stage)))
                         .withTexture("Sampler0", texture)
                         .setTextureTransform(new TextureTransform.OffsetTextureTransform(uOffset, vOffset))
                         .useLightmap()

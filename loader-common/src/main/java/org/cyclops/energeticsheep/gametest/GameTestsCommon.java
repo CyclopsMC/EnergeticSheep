@@ -2,17 +2,17 @@ package org.cyclops.energeticsheep.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.util.random.Weighted;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.MobCategory;
@@ -30,6 +30,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.cyclops.cyclopscore.gametest.GameTest;
@@ -412,6 +414,37 @@ public class GameTestsCommon {
     }
 
     @GameTest(template = TEMPLATE_EMPTY)
+    public void testEnergeticSheepEnergyPersisted(GameTestHelper helper) {
+        EntityEnergeticSheepCommon entity = helper.spawn(RegistryEntries.ENTITY_TYPE_ENERGETIC_SHEEP.value(), POS);
+        entity.finalizeSpawn(helper.getLevel(), helper.getLevel().getCurrentDifficultyAt(helper.absolutePos(POS)), EntitySpawnReason.NATURAL, null);
+        entity.shear(helper.getLevel(), SoundSource.BLOCKS, ItemStack.EMPTY);
+
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        entity.saveWithoutId(output);
+        EntityEnergeticSheepCommon loaded = (EntityEnergeticSheepCommon) EntityType.create(
+                RegistryEntries.ENTITY_TYPE_ENERGETIC_SHEEP.value(),
+                TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), output.buildResult()),
+                helper.getLevel(),
+                EntitySpawnReason.LOAD
+        ).orElseThrow();
+
+        helper.succeedIf(() -> {
+            helper.assertValueEqual(entity.getEnergyClient(), 0, Component.literal("Sheared sheep should have no energy"));
+            helper.assertValueEqual(loaded.getEnergyClient(), 0, Component.literal("Loaded sheep should keep its energy"));
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testSummonEnergeticSheep(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(POS);
+        helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                helper.getLevel().getServer().createCommandSourceStack(helper.getLevel()).withSuppressedOutput(),
+                "summon " + Reference.MOD_ID + ":energetic_sheep " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
+
+        helper.succeedIf(() -> helper.assertEntityPresent(RegistryEntries.ENTITY_TYPE_ENERGETIC_SHEEP.value(), POS));
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
     public void testDispenseEnergeticShears(GameTestHelper helper) {
         // Place dispenser facing east
         BlockPos dispenserPos = POS.west();
@@ -420,19 +453,18 @@ public class GameTestsCommon {
         // Spawn energetic sheep directly in front of the dispenser (at POS)
         EntityEnergeticSheepCommon entity = helper.spawn(RegistryEntries.ENTITY_TYPE_ENERGETIC_SHEEP.value(), POS);
         entity.finalizeSpawn(helper.getLevel(), helper.getLevel().getCurrentDifficultyAt(helper.absolutePos(POS)), EntitySpawnReason.NATURAL, null);
+        entity.setNoAi(true);
 
         // Put energetic shears (empty, no charge) into the dispenser
         DispenserBlockEntity dispenserBlockEntity = (DispenserBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(dispenserPos));
         ItemStack shearsStack = new ItemStack(RegistryEntries.ITEM_ENERGETIC_SHEARS.getHolder());
         dispenserBlockEntity.setItem(0, shearsStack);
 
+        // Power the dispenser
+        helper.setBlock(dispenserPos.west(), Blocks.REDSTONE_BLOCK);
+
         helper.succeedWhen(() -> {
-            // Trigger the dispense behavior directly
-            BlockState dispenserState = helper.getBlockState(dispenserPos);
-            BlockSource blockSource = new BlockSource(helper.getLevel(), helper.absolutePos(dispenserPos), dispenserState, dispenserBlockEntity);
-            DispenseItemBehavior behavior = DispenserBlock.DISPENSER_REGISTRY.get(RegistryEntries.ITEM_ENERGETIC_SHEARS.value());
-            ItemStack result = behavior.dispense(blockSource, dispenserBlockEntity.getItem(0));
-            dispenserBlockEntity.setItem(0, result);
+            ItemStack result = dispenserBlockEntity.getItem(0);
 
             // Energy should have been transferred from sheep to shears
             helper.assertTrue(RegistryEntries.ITEM_ENERGETIC_SHEARS.value().getEnergyStored(result) > 0, Component.literal("Shears should have energy after dispensing on energetic sheep"));
@@ -450,6 +482,7 @@ public class GameTestsCommon {
         // Spawn regular white sheep directly in front of the dispenser (at POS)
         Sheep entity = helper.spawn(EntityTypes.SHEEP, POS);
         entity.finalizeSpawn(helper.getLevel(), helper.getLevel().getCurrentDifficultyAt(helper.absolutePos(POS)), EntitySpawnReason.NATURAL, null);
+        entity.setNoAi(true);
         entity.setColor(DyeColor.WHITE);
 
         // Put energetic shears (fully charged) into the dispenser
@@ -460,13 +493,11 @@ public class GameTestsCommon {
         RegistryEntries.ITEM_ENERGETIC_SHEARS.value().setEnergyStored(shearsStack, RegistryEntries.ITEM_ENERGETIC_SHEARS.value().getMaxEnergyStored(shearsStack), tempPlayer, InteractionHand.MAIN_HAND);
         dispenserBlockEntity.setItem(0, tempPlayer.getMainHandItem());
 
+        // Power the dispenser
+        helper.setBlock(dispenserPos.west(), Blocks.REDSTONE_BLOCK);
+
         helper.succeedWhen(() -> {
-            // Trigger the dispense behavior directly
-            BlockState dispenserState = helper.getBlockState(dispenserPos);
-            BlockSource blockSource = new BlockSource(helper.getLevel(), helper.absolutePos(dispenserPos), dispenserState, dispenserBlockEntity);
-            DispenseItemBehavior behavior = DispenserBlock.DISPENSER_REGISTRY.get(RegistryEntries.ITEM_ENERGETIC_SHEARS.value());
-            ItemStack result = behavior.dispense(blockSource, dispenserBlockEntity.getItem(0));
-            dispenserBlockEntity.setItem(0, result);
+            ItemStack result = dispenserBlockEntity.getItem(0);
 
             // Regular wool should have been dropped
             helper.assertItemEntityPresent(Items.WOOL.white());

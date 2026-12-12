@@ -1,7 +1,6 @@
 package org.cyclops.energeticsheep.item;
 
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.energy.IEnergyStorage;
 
@@ -47,7 +46,7 @@ public class ComponentEnergyStorage implements IEnergyStorage {
         }
 
         int energy = this.getEnergyStored();
-        int energyReceived = Mth.clamp(this.capacity - energy, 0, Math.min(this.maxReceive, toReceive));
+        int energyReceived = Math.clamp(this.capacity - energy, 0, Math.min(this.maxReceive, toReceive));
         if (!simulate && energyReceived > 0) {
             this.setEnergy(energy + energyReceived);
         }
@@ -71,7 +70,7 @@ public class ComponentEnergyStorage implements IEnergyStorage {
     @Override
     public int getEnergyStored() {
         int rawEnergy = this.parent.getOrDefault(this.energyComponent, 0);
-        return Mth.clamp(rawEnergy, 0, this.capacity);
+        return Math.clamp(rawEnergy, 0, this.capacity);
     }
 
     @Override
@@ -95,7 +94,7 @@ public class ComponentEnergyStorage implements IEnergyStorage {
      * @param energy The new energy value
      */
     protected void setEnergy(int energy) {
-        int realEnergy = Mth.clamp(energy, 0, this.capacity);
+        int realEnergy = Math.clamp(energy, 0, this.capacity);
         this.parent.set(this.energyComponent, realEnergy);
     }
 }

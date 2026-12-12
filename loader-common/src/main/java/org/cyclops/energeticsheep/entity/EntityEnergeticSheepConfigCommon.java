@@ -18,23 +18,23 @@ import java.util.List;
  */
 public class EntityEnergeticSheepConfigCommon<M extends IModBase, T extends EntityEnergeticSheepCommon> extends EntityConfigCommon<M, T> {
 
-    @ConfigurablePropertyCommon(category = "mob", comment = "How much base energy the sheep can regenerate each time.", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "mob", comment = "How much base energy the sheep can regenerate each time.", configLocation = ModConfigLocation.SYNCED)
     public static int sheepBaseCapacity = 20000;
 
-    @ConfigurablePropertyCommon(category = "mob", comment = "How much base energy energetic wool wool has.", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "mob", comment = "How much base energy energetic wool wool has.", configLocation = ModConfigLocation.SYNCED)
     public static int woolBaseCapacity = 500;
 
     @ConfigurablePropertyCommon(category = "mob", comment = "This factor will be multiplied by the ordinal value of the color, and will be multiplied with the base sheepBaseCapacity of the sheep.", isCommandable = true)
     public static double additionalCapacityColorFactor = 0.075D;
 
-    @ConfigurablePropertyCommon(category = "mob", comment = "The 1/X chance on having an energetic baby when breeding.", configLocation = ModConfigLocation.SERVER, isCommandable = true)
+    @ConfigurablePropertyCommon(category = "mob", comment = "The 1/X chance on having an energetic baby when breeding.", configLocation = ModConfigLocation.SYNCED, isCommandable = true)
     public static int babyChance = 3;
 
-    @ConfigurablePropertyCommon(category = "mob", comment = "The 1/X chance on having an energetic baby when breeding with a power-breeding item.", configLocation = ModConfigLocation.SERVER, isCommandable = true)
+    @ConfigurablePropertyCommon(category = "mob", comment = "The 1/X chance on having an energetic baby when breeding with a power-breeding item.", configLocation = ModConfigLocation.SYNCED, isCommandable = true)
     public static int babyChancePowerBreeding = 1;
 
     @ConfigurablePropertyCommon(category = "mob",
-            comment = "The items that can be used to power-breed sheep, by unique item name.", configLocation = ModConfigLocation.SERVER)
+            comment = "The items that can be used to power-breed sheep, by unique item name.", configLocation = ModConfigLocation.SYNCED)
     public static List<String> powerBreedingItems = Lists.newArrayList(
             "minecraft:rabbit_stew",
             "minecraft:chorus_fruit",

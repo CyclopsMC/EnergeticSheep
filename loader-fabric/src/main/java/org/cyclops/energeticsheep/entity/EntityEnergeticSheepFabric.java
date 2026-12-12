@@ -82,7 +82,7 @@ public class EntityEnergeticSheepFabric extends EntityEnergeticSheepCommon {
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         try (Transaction transaction = Transaction.openOuter()) {
-            this.energyStorage.insert(input.getLong("energy").orElseThrow(), transaction);
+            this.energyStorage.insert(input.getLongOr("energy", 0L), transaction);
             transaction.commit();
         }
     }

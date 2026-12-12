@@ -14,6 +14,8 @@ import org.cyclops.energeticsheep.biome.modifier.BiomeModifierSpawnEnergeticShee
 import org.cyclops.energeticsheep.block.BlockEnergeticWoolConfigNeoForge;
 import org.cyclops.energeticsheep.entity.EntityEnergeticSheepConfigNeoForge;
 import org.cyclops.energeticsheep.gametest.GameTestsCommon;
+import org.cyclops.energeticsheep.item.DispenseBehaviorEnergeticShearsConfigCommon;
+import org.cyclops.energeticsheep.item.EnergeticShearsDispenseBehaviorNeoForge;
 import org.cyclops.energeticsheep.item.ItemEnergeticShearsConfigNeoForge;
 import org.cyclops.energeticsheep.proxy.ClientProxy;
 import org.cyclops.energeticsheep.proxy.CommonProxy;
@@ -60,6 +62,7 @@ public class EnergeticSheepNeoForge extends ModBaseNeoForge<EnergeticSheepNeoFor
         configHandler.addConfigurable(new EntityEnergeticSheepConfigNeoForge());
 
         configHandler.addConfigurable(new ItemEnergeticShearsConfigNeoForge());
+        configHandler.addConfigurable(new DispenseBehaviorEnergeticShearsConfigCommon<>(this, EnergeticShearsDispenseBehaviorNeoForge.CODEC));
 
         for (DyeColor color : DyeColor.values()) {
             configHandler.addConfigurable(new BlockEnergeticWoolConfigNeoForge(color));

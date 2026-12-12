@@ -1,5 +1,6 @@
 package org.cyclops.energeticsheep.entity;
 
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.animal.Animal;
@@ -8,12 +9,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.cyclops.energeticsheep.EnergeticSheepNeoForge;
 import org.cyclops.energeticsheep.Reference;
 import org.cyclops.energeticsheep.client.render.blockentity.ItemEnergeticWoolChargeSpecialRenderer;
@@ -31,8 +31,7 @@ public class EntityEnergeticSheepConfigNeoForge extends EntityEnergeticSheepConf
         getMod().getModEventBus().addListener(this::onEntityAttributesCreation);
         if (getMod().getModHelpers().getMinecraftHelpers().isClientSide()) {
             getMod().getModEventBus().addListener(this::loadLayerDefinitions);
-            getMod().getModEventBus().addListener(this::registerSpecialModelRenderers);
-            getMod().getModEventBus().addListener(this::registerItemModels);
+            getMod().getModEventBus().addListener(this::registerClientModelTypes);
         }
         getMod().getModEventBus().addListener(this::registerCapabilities);
         getMod().getModEventBus().addListener(this::registerSpawnPlacements);
@@ -48,16 +47,13 @@ public class EntityEnergeticSheepConfigNeoForge extends EntityEnergeticSheepConf
         event.registerLayerDefinition(ItemEnergeticWoolChargeSpecialRenderer.MODEL_LAYER, ItemEnergeticWoolChargeSpecialRenderer::createLayer);
     }
 
-    public void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(
+    public void registerClientModelTypes(RegisterEvent event) {
+        event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE,
                 Identifier.fromNamespaceAndPath(Reference.MOD_ID, "energetic_wool_charge"),
-                ItemEnergeticWoolChargeSpecialRenderer.Unbaked.CODEC);
-    }
-
-    public void registerItemModels(RegisterItemModelsEvent event) {
-        event.register(
+                () -> ItemEnergeticWoolChargeSpecialRenderer.Unbaked.CODEC);
+        event.register(ClientRegistries.ITEM_MODEL_TYPE,
                 Identifier.fromNamespaceAndPath(Reference.MOD_ID, "energetic_wool_charge_item"),
-                AnimatedEnergeticWoolChargeItemModel.Unbaked.CODEC);
+                () -> AnimatedEnergeticWoolChargeItemModel.Unbaked.CODEC);
     }
 
     public void registerCapabilities(RegisterCapabilitiesEvent event) {

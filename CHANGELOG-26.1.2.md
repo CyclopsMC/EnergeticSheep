@@ -1,8 +1,15 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.2.1"></a>
+## [26.1.2-1.2.1](https://github.com/CyclopsMC/EnergeticSheep/compare/26.1.2-1.2.0...26.1.2-1.2.1) - 2026-12-13 14:45:01
+
+
+### Added
+* Add translations through Crowdin (#54)
+
 <a name="26.1.2-1.2.0"></a>
-## [26.1.2-1.2.0](https://github.com/CyclopsMC/EnergeticSheep/compare/26.1.2-1.1.20...26.1.2-1.2.0) - 2026-05-02 15:36:00
+## [26.1.2-1.2.0](https://github.com/CyclopsMC/EnergeticSheep/compare/26.1.2-1.1.20...26.1.2-1.2.0) - 2026-05-02 15:36:00 +0200
 
 
 ### Added
